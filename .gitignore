@@ -1,2 +1,12 @@
-.venv
+.venv/
+__pycache__/
 **/__pycache__/
+*.py[cod]
+.pytest_cache/
+*.task
+*.task.part
+models/*.task
+models/*.part
+*.mp4
+*.avi
+data/

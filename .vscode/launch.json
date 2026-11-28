@@ -1,0 +1,110 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Live Hand Tracking",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "args": [
+                "live"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": true
+        },
+        {
+            "name": "Train Sign Classifier",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "args": [
+                "train",
+                "--input",
+                "${input:trainInputPath}",
+                "--output",
+                "${input:classifierOutputPath}",
+                "--model-type",
+                "${input:classifierModelType}"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": true
+        },
+        {
+            "name": "Extract Dataset Landmarks",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "args": [
+                "extract",
+                "--input",
+                "${input:datasetInputDir}",
+                "--output",
+                "${input:datasetOutputFile}"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": true
+        },
+        {
+            "name": "Debug Pytest Tests",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": [
+                "tests",
+                "-v"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": true
+        },
+        {
+            "name": "Debug Current Python File",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": true
+        }
+    ],
+    "inputs": [
+        {
+            "id": "trainInputPath",
+            "type": "promptString",
+            "description": "Path to labeled sign photos folder (e.g. data/raw) or .npz dataset",
+            "default": "data/raw"
+        },
+        {
+            "id": "classifierOutputPath",
+            "type": "promptString",
+            "description": "Where to save the trained classifier (.joblib)",
+            "default": "models/sign_classifier.joblib"
+        },
+        {
+            "id": "classifierModelType",
+            "type": "pickString",
+            "description": "Classifier model architecture",
+            "options": [
+                "svm",
+                "rf",
+                "mlp"
+            ],
+            "default": "svm"
+        },
+        {
+            "id": "datasetInputDir",
+            "type": "promptString",
+            "description": "Path to labeled sign photos directory (e.g. data/raw)",
+            "default": "data/raw"
+        },
+        {
+            "id": "datasetOutputFile",
+            "type": "promptString",
+            "description": "Output dataset path (.npz or .csv)",
+            "default": "data/landmarks.npz"
+        }
+    ]
+}
