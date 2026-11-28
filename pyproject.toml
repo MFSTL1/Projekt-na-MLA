@@ -12,6 +12,7 @@ dependencies = [
     "mediapipe",
     "opencv-python",
     "numpy",
+    "scikit-learn",
 ]
 
 [project.optional-dependencies]

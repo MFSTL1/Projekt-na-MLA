@@ -76,7 +76,7 @@ class ThreadedCameraStream:
         width: int = 640,
         height: int = 480,
         fps: int = 30,
-        mirror: bool = True,
+        mirror: bool = False,
         record_path: str | Path | None = None,
     ) -> None:
         self.camera_index = camera_index

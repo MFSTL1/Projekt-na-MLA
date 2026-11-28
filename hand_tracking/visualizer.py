@@ -30,14 +30,25 @@ def draw_hand_detections(
     fps: float | None = None,
     prediction_text: str | None = None,
     in_place: bool = False,
+    mirror_preview: bool = False,
 ) -> np.ndarray:
-    """Draw 21 landmarks, skeleton connections, handedness, and optional FPS/prediction."""
-    canvas = frame if in_place else frame.copy()
+    """Draw 21 landmarks, skeleton connections, handedness, and optional FPS/prediction.
+
+    If `mirror_preview=True`, the background frame and landmark x-coordinates are flipped
+    horizontally for selfie-style display while keeping text readable and handedness accurate.
+    """
+    if mirror_preview:
+        canvas = cv2.flip(frame, 1)
+    else:
+        canvas = frame if in_place else frame.copy()
     height, width = canvas.shape[:2]
 
     for hand in result.hands:
         pixel_points = [
-            (int(round(lm[0] * width)), int(round(lm[1] * height)))
+            (
+                int(round((1.0 - lm[0] if mirror_preview else lm[0]) * width)),
+                int(round(lm[1] * height)),
+            )
             for lm in hand.raw_landmarks
         ]
 
