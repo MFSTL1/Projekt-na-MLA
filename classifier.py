@@ -77,7 +77,7 @@ def videoStreamHandler( stop_event: Event,inputFrameQueue): # + fileName do plik
             # capture frame by frame
             
             # Initializing the drawing utils for drawing the facial landmarks on image
-            mp_drawing = mp.solutions.drawing_utils
+            mp_drawing = mp.tasks.vision.drawing_utils
             ret, frame = capture.read()
 
             # resizing the frame for better view
