@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "projekt-na-mla"
+version = "0.1.0"
+description = "Sign language static hand tracking and landmark extraction using MediaPipe."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mediapipe",
+    "opencv-python",
+    "numpy",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
+[project.scripts]
+projekt-na-mla = "main:main"
+
+[tool.setuptools.packages.find]
+include = ["hand_tracking*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

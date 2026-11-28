@@ -1,72 +1,78 @@
-import mediapipe as mp
-import cv2
-from torchvision.transforms import v2
-import multiprocessing
+"""Static sign language classifier interface.
 
-#import multiprocessing
-#UWAGA ZAMIAST DATASETU V2 MA BYĆ NASZ DATASET
+Takes normalized 63-float landmark feature vectors produced by `hand_tracking`
+and maps them to static sign labels (alphabet letters and numbers).
+"""
 
-stop_event = multiprocessing.Event() # thread do zatrzymywania przechwytywania obrazu
-frame_queue = multiprocessing.Queue(maxsize=2)
+from __future__ import annotations
 
-def pictureLoader(fileName): # obsługa zdjęć z plików obrazu
-    return 0
+from dataclasses import dataclass
+from pathlib import Path
+import numpy as np
 
-def videoLoader(fileName): #obsługa plików video, które nie są strumieniem na żywo z kamery
-    return 0
-
-def videoStreamLoader(codec, stop_event): # + fileName do pliku video??
-    cam = cv2.VideoCapture(0)
-    #frame_width = int(cam.get(cv2.CAP_PROP_FRAME_WIDTH))
-    #frame_height = int(cam.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    # ograniczenie do danych, sprawdzić czy nie ucina tylko do lewego górnego rogu
-    frame_width = 640
-    frame_height = 480
-    cam.set(cv2.CAP_PROP_FPS, 20) # 20fps czyli +- 40ms między klatkami
-    cam.set(cv2.CAP_PROP_FRAME_HEIGHT, frame_height)
-    cam.set(cv2.CAP_PROP_FRAME_WIDTH, frame_width)
-
-    # Define the codec and create VideoWriter object
-    fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-    out = cv2.VideoWriter('output.mp4', fourcc, 20.0, (frame_width, frame_height))
-
-    while True:
-        ret, frame = cam.read()
-
-        # Write the frame to the output file
-        out.write(frame)
-
-        # Display the captured frame
-        cv2.imshow('Camera', frame)
-
-        # Press 'q' to exit the loop
-        if cv2.waitKey(1) == ord('q') or stop_event: # lub stop_event, zatrzymujemy screen capture
-            break
-
-    # Release the capture and writer objects
-    cam.release()
-    out.release()
-    cv2.destroyAllWindows()
-
-class klasyfikator(): #tutaj trenowanie i klasyfikacja osobno od pobierania obrazu
-    def __init__():
-        return 0  
-    def train():
-        return 0
-
-    def classificatorWorker(): #obsługuje pętlę wykrywania i klasyfikacji na podstawie obrazu
-        return 0
-
-def handler():
-    #handler obsługuje wątki i jest wywoływany w main
-    #p1 jako nasz główny proces + klasyfikator, p2 jako przechwytywanie obrazu z kamery
-    newKlasyfikator = klasyfikator(stop_event)
-    p1 = multiprocessing.process(target=newKlasyfikator.classificatorWorker, args=("mpv4",stop_event))
-    p2 = multiprocessing.process(target=videoStreamLoader, args=())
-    p1.start()
-    p2.start()
-    p1.join()
-    p2.join()
+from hand_tracking.features import FEATURE_VECTOR_SIZE
 
 
+@dataclass(slots=True)
+class SignPrediction:
+    """Predicted static sign and confidence score."""
 
+    label: str
+    confidence: float
+
+
+class SignClassifier:
+    """Placeholder classifier ready for the ML training milestone.
+
+    Expected inputs:
+      - Training: X of shape (N, 63), y of shape (N,) exported by
+        `hand_tracking.extract_landmarks_from_directory`.
+      - Inference: feature_vector of shape (63,) from `HandDetection.feature_vector`.
+    """
+
+    def __init__(self) -> None:
+        self.class_names: list[str] = []
+        self._is_trained: bool = False
+
+    @property
+    def is_trained(self) -> bool:
+        return self._is_trained
+
+    def train(
+        self,
+        features: np.ndarray,
+        labels: np.ndarray,
+        class_names: list[str] | None = None,
+    ) -> None:
+        """Train a static sign classifier on extracted landmark feature vectors."""
+        x = np.asarray(features, dtype=np.float32)
+        if x.ndim != 2 or x.shape[1] != FEATURE_VECTOR_SIZE:
+            raise ValueError(
+                f"Expected features of shape (N, {FEATURE_VECTOR_SIZE}), got {x.shape}"
+            )
+        raise NotImplementedError(
+            "Model training is scheduled for the classifier milestone. "
+            "Use `python main.py extract` to prepare landmark datasets first."
+        )
+
+    def predict(self, feature_vector: np.ndarray) -> SignPrediction | None:
+        """Predict the sign for a single (63,) normalized hand feature vector."""
+        vec = np.asarray(feature_vector, dtype=np.float32)
+        if vec.shape != (FEATURE_VECTOR_SIZE,):
+            raise ValueError(
+                f"Expected feature_vector of shape ({FEATURE_VECTOR_SIZE},), got {vec.shape}"
+            )
+
+        if not self._is_trained:
+            return None
+
+        raise NotImplementedError("Connect trained model inference here.")
+
+    def save(self, path: str | Path) -> None:
+        """Persist trained classifier weights and class labels to disk."""
+        raise NotImplementedError("Model persistence will be added with classifier training.")
+
+    @classmethod
+    def load(cls, path: str | Path) -> SignClassifier:
+        """Load a previously saved classifier from disk."""
+        raise NotImplementedError("Model loading will be added with classifier training.")

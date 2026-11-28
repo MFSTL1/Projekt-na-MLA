@@ -28,7 +28,6 @@ mpmath==1.3.0
 namex==0.1.0
 networkx==3.7
 numpy==2.5.5
-opencv-contrib-python==5.1.0.95
 opencv-python==5.1.0.95
 opt_einsum==3.4.0
 optree==0.20.0
