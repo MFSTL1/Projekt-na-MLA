@@ -8,6 +8,7 @@ import time
 
 import cv2
 
+import classifier as cl
 from classifier import SignClassifier
 from hand_tracking import (
     HandDetector,
@@ -58,7 +59,11 @@ def run_live(args: argparse.Namespace) -> int:
                 dt = max(now - prev_time, 1e-6)
                 prev_time = now
                 instant_fps = 1.0 / dt
-                smoothed_fps = instant_fps if smoothed_fps == 0.0 else (0.85 * smoothed_fps + 0.15 * instant_fps)
+                smoothed_fps = (
+                    instant_fps
+                    if smoothed_fps == 0.0
+                    else (0.85 * smoothed_fps + 0.15 * instant_fps)
+                )
 
                 prediction_text: str | None = None
                 primary_hand = result.primary_hand
@@ -95,6 +100,17 @@ def run_live(args: argparse.Namespace) -> int:
             if not args.no_preview:
                 cv2.destroyAllWindows()
 
+    return 0
+
+
+def run_multiprocess(args: argparse.Namespace) -> int:
+    """Run the two-process HandLandmarker + classifier worker pipeline."""
+    cl.handler(
+        video_file=args.video,
+        video_dir=str(args.video_dir),
+        camera_index=args.camera,
+        model_path=args.model,
+    )
     return 0
 
 
@@ -142,7 +158,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command")
 
-    # Live webcam command
+    # Live webcam command (lightweight threaded)
     live_parser = subparsers.add_parser("live", help="Run live webcam hand tracking preview.")
     live_parser.add_argument("--camera", type=int, default=0, help="Camera device index (default: 0).")
     live_parser.add_argument("--width", type=int, default=640, help="Requested frame width (default: 640).")
@@ -156,6 +172,17 @@ def build_parser() -> argparse.ArgumentParser:
     live_parser.add_argument("--record", type=Path, default=None, help="Optional .mp4 path to record video.")
     live_parser.add_argument("--model", type=Path, default=None, help="Custom path to hand_landmarker.task.")
     live_parser.set_defaults(func=run_live)
+
+    # Multiprocessing worker command (capture + classifier worker)
+    mp_parser = subparsers.add_parser(
+        "multiprocess",
+        help="Run the multiprocessing capture + landmark classifier worker handler.",
+    )
+    mp_parser.add_argument("--camera", type=int, default=0, help="Camera device index (default: 0).")
+    mp_parser.add_argument("--video", type=str, default=None, help="Optional video file name instead of webcam.")
+    mp_parser.add_argument("--video-dir", type=Path, default=Path("./"), help="Directory containing --video file.")
+    mp_parser.add_argument("--model", type=Path, default=None, help="Custom path to hand_landmarker.task.")
+    mp_parser.set_defaults(func=run_multiprocess)
 
     # Batch dataset extraction command
     extract_parser = subparsers.add_parser(

@@ -200,3 +200,50 @@ def test_mediapipe_detector_image_and_video_modes() -> None:
         assert res2.timestamp_ms == 101
         assert res2.hands == []
 
+
+def test_hand_detection_is_picklable_and_worker_shuts_down_cleanly() -> None:
+    import pickle
+    import queue as py_queue
+    import threading
+
+    pts = _make_sample_landmarks()
+    vec = extract_feature_vector(pts, handedness="Right")
+    hand = HandDetection(
+        raw_landmarks=pts,
+        world_landmarks=pts,
+        feature_vector=vec,
+        handedness="Right",
+        confidence=0.92,
+    )
+
+    # Must survive pickling for multiprocessing.Queue transport.
+    restored = pickle.loads(pickle.dumps(hand))
+    np.testing.assert_allclose(restored.feature_vector, hand.feature_vector)
+    assert restored.handedness == "Right"
+
+    # 1) Worker processes queued HandDetection and exits on None sentinel.
+    stop_event_1 = threading.Event()
+    landmark_q_1: py_queue.Queue = py_queue.Queue(maxsize=4)
+    landmark_q_1.put(hand)
+    landmark_q_1.put(None)
+
+    clf = SignClassifier(stop_event_1)
+    processed = clf.classificatorWorker(stop_event_1, landmark_q_1, poll_timeout=0.05)
+    assert processed == 1
+    assert stop_event_1.is_set()
+
+    # 2) Worker blocked on empty queue exits promptly when stop_event is set (no hang).
+    stop_event_2 = threading.Event()
+    empty_q: py_queue.Queue = py_queue.Queue(maxsize=4)
+    worker_thread = threading.Thread(
+        target=clf.classificatorWorker,
+        args=(stop_event_2, empty_q, 0.05),
+        daemon=True,
+    )
+    worker_thread.start()
+    stop_event_2.set()
+    worker_thread.join(timeout=2.0)
+
+    assert not worker_thread.is_alive(), "classificatorWorker hung instead of exiting on stop_event"
+
+
