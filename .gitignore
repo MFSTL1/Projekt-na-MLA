@@ -10,3 +10,6 @@ models/*.part
 *.mp4
 *.avi
 data/
+Dataset/
+*.npz
+*.joblib
