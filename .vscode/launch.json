@@ -2,19 +2,23 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Run Live Hand Tracking",
+            "name": "1. Extract Dataset Landmarks",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/main.py",
             "args": [
-                "live"
+                "extract",
+                "--input",
+                "${input:datasetInputDir}",
+                "--output",
+                "${input:datasetOutputFile}"
             ],
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}",
             "justMyCode": true
         },
         {
-            "name": "Train Sign Classifier",
+            "name": "2. Train Sign Classifier",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/main.py",
@@ -32,16 +36,25 @@
             "justMyCode": true
         },
         {
-            "name": "Extract Dataset Landmarks",
+            "name": "3. Run GUI App",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/main.py",
             "args": [
-                "extract",
-                "--input",
-                "${input:datasetInputDir}",
-                "--output",
-                "${input:datasetOutputFile}"
+                "--path",
+                "models/sign_classifier.joblib"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": true
+        },
+        {
+            "name": "Run Live Hand Tracking (CLI)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "args": [
+                "live"
             ],
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}",
@@ -72,6 +85,18 @@
     ],
     "inputs": [
         {
+            "id": "datasetInputDir",
+            "type": "promptString",
+            "description": "Path to labeled sign photos directory (e.g. data/raw)",
+            "default": "data/raw"
+        },
+        {
+            "id": "datasetOutputFile",
+            "type": "promptString",
+            "description": "Output dataset path (.npz or .csv)",
+            "default": "data/landmarks.npz"
+        },
+        {
             "id": "trainInputPath",
             "type": "promptString",
             "description": "Path to labeled sign photos folder (e.g. data/raw) or .npz dataset",
@@ -93,18 +118,6 @@
                 "mlp"
             ],
             "default": "svm"
-        },
-        {
-            "id": "datasetInputDir",
-            "type": "promptString",
-            "description": "Path to labeled sign photos directory (e.g. data/raw)",
-            "default": "data/raw"
-        },
-        {
-            "id": "datasetOutputFile",
-            "type": "promptString",
-            "description": "Output dataset path (.npz or .csv)",
-            "default": "data/landmarks.npz"
         }
     ]
 }

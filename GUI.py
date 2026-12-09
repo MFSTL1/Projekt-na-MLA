@@ -269,8 +269,13 @@ class MainWindow(QMainWindow):
             self.worker = None
 
         if self.output_queue is not None:
+            while True:
+                try:
+                    self.output_queue.get_nowait()
+                except Empty:
+                    break
+            self.output_queue.cancel_join_thread()
             self.output_queue.close()
-            self.output_queue.join_thread()
             self.output_queue = None
 
         self.stop_event = None

@@ -39,7 +39,6 @@ def _run_tracking_loop(
     window_name = "Sign Language Hand Tracking (Press Q or ESC to quit)"
     prev_time = time.perf_counter()
     smoothed_fps = 0.0
-    output_queue = multiprocessing.Queue(maxsize=2)
 
     try:
         for frame, timestamp_ms in frame_stream:
@@ -81,13 +80,7 @@ def _run_tracking_loop(
                 prediction_text=prediction_text,
                 mirror_preview=args.mirror,
             )
-            publish_frame(output_queue, {
-                "type": "frame",
-                "image": annotated,
-                "prediction": prediction_text or "No sign detected",
-                "fps": smoothed_fps,
-                "hands": len(result.hands),
-            })
+            cv2.imshow(window_name, annotated)
 
             key = cv2.waitKey(1) & 0xFF
             if key in (ord("q"), 27):  # 'q' or ESC
